@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174d3e">
+  <meta name="description" content="Explore countries on an interactive map, discover places to visit, and save a shortlist for your next trip.">
+  <title>Waypoint</title>
+  <link rel="icon" href="./assets/waypoint.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./vendor/leaflet.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./vendor/leaflet.js"></script>
+  <script defer src="./vendor/topojson.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="Waypoint home">
+        <img src="./assets/waypoint.svg" alt="" width="38" height="38">
+        <span>Waypoint<small>COUNTRY EXPLORER</small></span>
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <button class="nav-button is-active" id="explore-tab" type="button" aria-pressed="true"><span data-icon="compass"></span>Explore</button>
+        <button class="nav-button" id="saved-tab" type="button" aria-pressed="false"><span data-icon="bookmark"></span>Saved<span class="saved-count" id="saved-count" hidden></span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="page-heading">
+      <div>
+        <h1>Explore the world</h1>
+        <p>Pick a country and discover its standout places.</p>
+      </div>
+      <button id="surprise" class="button surprise-button" type="button"><span data-icon="shuffle"></span><span>Surprise me</span></button>
+    </div>
+
+    <div class="workspace">
+      <section class="map-card" aria-label="World map">
+        <div id="map" aria-label="Interactive map"></div>
+        <div class="map-tools">
+          <form id="search-form" class="search" role="search" autocomplete="off">
+            <span data-icon="search" class="search-icon"></span>
+            <input id="country-search" type="search" placeholder="Search for a country" aria-label="Search for a country" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
+            <kbd id="search-key" aria-hidden="true">/</kbd>
+            <button id="clear-search" class="icon-button clear-search" aria-label="Clear search" type="button" hidden><span data-icon="close"></span></button>
+            <div id="search-results" class="search-results" role="listbox" hidden></div>
+          </form>
+          <div class="region-tools" aria-label="Map regions">
+            <button class="region is-active" data-region="All" aria-pressed="true" type="button">All regions</button>
+            <button class="region" data-region="Asia" aria-pressed="false" type="button">Asia</button>
+            <button class="region" data-region="Europe" aria-pressed="false" type="button">Europe</button>
+            <button class="region" data-region="Africa" aria-pressed="false" type="button">Africa</button>
+            <button class="region" data-region="Americas" aria-pressed="false" type="button">Americas</button>
+            <button class="region" data-region="Oceania" aria-pressed="false" type="button">Oceania</button>
+          </div>
+        </div>
+        <div class="map-controls" aria-label="Map controls">
+          <button class="icon-button reset-map" id="reset-map" type="button" title="Fit selected country" aria-label="Fit selected country"><span data-icon="locate"></span></button>
+          <div class="zoom-buttons">
+            <button class="icon-button" id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in"><span data-icon="plus"></span></button>
+            <button class="icon-button" id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out"><span data-icon="minus"></span></button>
+          </div>
+        </div>
+        <div class="map-caption"><span data-icon="pin"></span><span id="map-caption-text">Japan</span></div>
+        <a class="map-credit" href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>
+        <div id="map-status" class="map-status" role="status" hidden></div>
+      </section>
+
+      <aside class="details" id="details" aria-label="Country details">
+        <div id="country-panel">
+          <div id="country-hero" class="country-hero">
+            <img id="hero-photo" class="hero-photo" src="./assets/japan-hero.jpg" alt="" fetchpriority="high">
+            <div class="hero-shade"></div>
+            <button class="icon-button country-bookmark" id="save-country" type="button" aria-label="Save Japan" aria-pressed="false"><span data-icon="bookmark"></span></button>
+            <div class="hero-copy">
+              <p class="hero-region" id="country-region">EASTERN ASIA</p>
+              <div class="country-title"><img id="country-flag" class="flag" src="./assets/flags/jp.svg" alt="" width="35" height="25"><h2 id="country-name">Japan</h2></div>
+              <p id="country-description">Ancient shrines, alpine peaks, and cities that stay awake long after dark.</p>
+            </div>
+          </div>
+          <dl class="facts" id="facts"></dl>
+          <section class="places">
+            <div class="section-heading">
+              <div class="section-mark" aria-hidden="true" data-icon="pin"></div>
+              <div><h3>Top places</h3><p id="places-caption">Where to go in Japan</p></div>
+              <span id="place-count" class="place-count" hidden></span>
+            </div>
+            <div class="place-filters" id="place-filters" aria-label="Filter places"></div>
+            <div id="place-list" class="place-list"></div>
+            <p class="place-credit" id="place-credit"></p>
+          </section>
+        </div>
+        <section id="saved-panel" class="saved-panel" aria-labelledby="saved-heading" hidden>
+          <div class="section-heading"><div class="section-mark" data-icon="bookmark"></div><div><h2 id="saved-heading">Your saved places</h2><p>Keep countries and places handy for later.</p></div></div>
+          <div id="saved-list"></div>
+        </section>
+      </aside>
+    </div>
+    <footer class="footer">
+      <span><span class="footer-logo" data-icon="compass"></span>Waypoint</span>
+      <button type="button" id="show-credits">Data &amp; credits</button>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="credits">
+    <div class="dialog-heading"><h2>Data &amp; credits</h2><button type="button" class="icon-button" id="close-credits" aria-label="Close credits"><span data-icon="close"></span></button></div>
+    <ul>
+      <li>Country facts from <a href="https://github.com/mledoze/countries" target="_blank" rel="noreferrer">World Countries</a> and population estimates from the <a href="https://data.worldbank.org/indicator/SP.POP.TOTL" target="_blank" rel="noreferrer">World Bank</a>.</li>
+      <li>Travel suggestions from <a href="https://en.wikivoyage.org/" target="_blank" rel="noreferrer">Wikivoyage</a> and featured selections. Place coordinates and many images come from <a href="https://en.wikipedia.org/" target="_blank" rel="noreferrer">Wikipedia</a> and <a href="https://commons.wikimedia.org/" target="_blank" rel="noreferrer">Wikimedia Commons</a>.</li>
+      <li>Map boundaries from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>, rendered with <a href="https://leafletjs.com/" target="_blank" rel="noreferrer">Leaflet</a>. Small islands can be easier to find using search.</li>
+      <li>See the <a href="./assets/photo-credits.txt" target="_blank" rel="noreferrer">individual photo credits</a> for the Japan cover and thumbnails.</li>
+    </ul>
+  </dialog>
+</body>
+</html>
